@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ur"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Apni Product ki Photo sy Video Ad Banai</title>
+<style>
+body{font-family:Georgia,serif;background:#fff6e0;color:#3a2a10;margin:0;padding:18px}
+small{color:#9a7b2d;letter-spacing:2px;font-weight:bold}
+h1{font-size:34px;margin:6px 0}p{font-family:sans-serif;line-height:1.5}
+.card{background:#fffaf0;border:1px solid #e8d5a0;border-radius:24px;padding:18px;margin:18px 0}
+label{display:block;font-weight:bold;margin:18px 0 8px;font-family:sans-serif}
+input,select,textarea{width:100%;padding:16px;border:1px solid #e0c98a;border-radius:16px;font-size:17px;box-sizing:border-box;background:#fff}
+.note{font-size:14px;color:#9a7b2d;margin-top:6px;font-family:sans-serif}
+#photoBox{border:2px dashed #c9a227;border-radius:20px;padding:44px 10px;text-align:center;font-weight:bold;color:#9a7b2d;cursor:pointer;font-family:sans-serif}
+#preview{width:100%;border-radius:16px;display:none;margin-top:10px}
+.styles{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.style{border:2px solid #e8d5a0;border-radius:18px;padding:12px;cursor:pointer;background:#fff;font-family:sans-serif}
+.style.sel{border-color:#c9a227;box-shadow:0 0 0 2px #c9a227}
+.aa{border-radius:14px;padding:18px;text-align:center;font-size:28px;font-weight:bold}
+.pill{border-radius:30px;padding:8px;font-size:14px;margin-top:8px}
+.size{border:2px solid #e8d5a0;border-radius:16px;padding:16px;margin:10px 0;cursor:pointer;font-family:sans-serif;background:#fff}
+.size.sel{border-color:#c9a227;font-weight:bold}
+button{width:100%;padding:18px;border:0;border-radius:40px;background:#c99700;color:#fff;font-size:19px;font-weight:bold;margin:14px 0;cursor:pointer}
+.green{background:#12b76a}
+#freeText{opacity:.35;font-weight:bold;font-family:sans-serif}
+#freeText.on{opacity:1}
+canvas{width:100%;border-radius:20px}
+</style></head><body>
+<small>PHOTO SE SALE AD BANAO</small>
+<h1>Apni Product ki Photo sy Video Ad Banai</h1>
+<p>Neeche details bharein aur Ad Banao dabayein — poster, video prompt, voiceover script aur Facebook caption, sab tayyar mil jayega.</p>
+
+<div class="card"><h2>1. Product ki details</h2>
+<label>Product ki photo</label>
+<div id="photoBox" onclick="photo.click()">PHOTO UPLOAD KARO</div>
+<input type="file" id="photo" accept="image/*" style="display:none">
+<img id="preview">
+<label>Product ka naam</label><input id="name">
+<label>Qeemat</label><input id="price" type="number">
+<div class="note">zarori nahi hai, khali chor saktay hain</div>
+<label>Purani qeemat</label><input id="old" type="number">
+<div class="note">zarori nahi hai, khali chor saktay hain</div>
+<label>WhatsApp number</label><input id="wa">
+<label>Sheher</label><input id="city">
+<div style="margin-top:20px"><input type="checkbox" id="free" style="width:auto;transform:scale(1.6)">
+<span id="freeText"> Free Home Delivery</span>
+<div class="note">agar free home delivery daini nahi hai to is box ko tic na karain, daini hai to hi tik karain</div></div>
+<label>Product type</label><select id="type"><option value="">Chunein</option>
+<option>Attar/Perfume</option><option>Kapray</option><option>Khana</option>
+<option>Cosmetics</option><option>Jootay</option><option>Doosra</option></select></div>
+
+<div class="card"><h2>2. Style chunein</h2><div class="styles" id="styles"></div></div>
+
+<div class="card"><h2>3. Video size chunein</h2><div id="sizes"></div>
+<button onclick="makeAd()">✨ Ad Banao</button></div>
+
+<div id="out" style="display:none">
+<h2 style="text-align:center">Poster, Prompt, Script aur Caption</h2>
+<div class="card"><h2>Aap ka poster</h2><canvas id="poster" width="1080" height="1350"></canvas>
+<button class="green" onclick="downloadPoster()">Poster Download Karo</button></div>
+<div class="card"><h2>Google Flow Video Prompt</h2>
+<p>Ye prompt copy karke Google Flow mein paste karein, video ban jayegi.</p>
+<textarea id="prompt" rows="14"></textarea><button onclick="copyText('prompt')">Copy Karo</button></div>
+<div class="card"><h2>Urdu voiceover script</h2><p>Video mein ye 3 line bolni hain.</p>
+<textarea id="script" rows="5"></textarea><button onclick="copyText('script')">Copy Karo</button></div>
+<div class="card"><h2>Facebook caption</h2><p>Post ke saath ye caption laga dein.</p>
+<textarea id="caption" rows="7"></textarea><button onclick="copyText('caption')">Copy Karo</button></div>
+</div>
+
+<h2>Pehle banaye gaye ads</h2><div id="saved"></div>
+
+<script>
+let img=null,styleSel=0,sizeSel='9:16';
+const STYLES=[
+{name:'Shahi Sunehra',desc:'Kaala aur sunehra, luxury wala',bg:'#171208',fg:'#fff3d6',btn:'#f2c94c',btnfg:'#171208'},
+{name:'Saada Safed',desc:'Saaf suthra safed, simple',bg:'#ffffff',fg:'#171208',btn:'#171208',btnfg:'#ffffff'},
+{name:'Rang Biranga Bazaar',desc:'Tez rang, bazaar wali ronak',bg:'#ff5a3c',fg:'#ffffff',btn:'#0e9594',btnfg:'#ffffff'},
+{name:'Garam Garam',desc:'Garam rang, khane wala style',bg:'#7a2e12',fg:'#fff3d6',btn:'#fff3d6',btnfg:'#7a2e12'}];
+styles.innerHTML=STYLES.map((s,i)=>`<div class="style ${i==0?'sel':''}" onclick="pickStyle(${i},this)">
+<div class="aa" style="background:${s.bg};color:${s.fg}">Aa<div class="pill" style="background:${s.btn};color:${s.btnfg}">Price WhatsApp par</div></div>
+<b>${i==0?'✓ ':''}${s.name}</b><br>${s.desc}</div>`).join('');
+function pickStyle(i,el){styleSel=i;document.querySelectorAll('.style').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')}
+const SIZES=[['9:16','9:16 Khari Full Screen (Reel/Status)'],['1:1','1:1 Chokor (Facebook Post)'],['16:9','16:9 Chauri (YouTube)']];
+sizes.innerHTML=SIZES.map((s,i)=>`<div class="size ${i==0?'sel':''}" onclick="pickSize('${s[0]}',this)">${s[1]} ${i==0?'✓':''}</div>`).join('');
+function pickSize(v,el){sizeSel=v;document.querySelectorAll('.size').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')}
+free.onchange=()=>freeText.classList.toggle('on',free.checked);
+photo.onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
+r.onload=()=>{preview.src=r.result;preview.style.display='block';img=new Image();img.src=r.result};r.readAsDataURL(f)};
+function copyText(id){navigator.clipboard.writeText(document.getElementById(id).value);alert('Copy ho gaya')}
+function downloadPoster(){let a=document.createElement('a');a.download='sale-poster.png';a.href=poster.toDataURL('image/png');a.click()}
+function wrap(x,text,y,max){let words=text.split(' '),line='';
+for(let w of words){if(x.measureText(line+w).width>max){x.fillText(line,540,y);y+=80;line=''}line+=w+' '}
+x.fillText(line,540,y);return y}
+function makeAd(){
+let n=name.value.trim(),p=price.value.trim(),o=old.value.trim(),w=wa.value.trim(),
+c=city.value.trim(),t=type.value,s=STYLES[styleSel],fd=free.checked;
+if(!n){alert('Product ka naam likhein');return}
+out.style.display='block';
+let x=poster.getContext('2d');x.fillStyle=s.bg;x.fillRect(0,0,1080,1350);
+x.strokeStyle='#c9a227';x.lineWidth=6;x.strokeRect(36,36,1008,1278);
+x.textAlign='center';x.fillStyle=s.fg;x.font='bold 40px sans-serif';
+x.fillText(t.toUpperCase(),540,110);
+if(img)x.drawImage(img,140,150,800,560);
+x.fillStyle=s.fg;x.font='bold 68px Georgia';
+let y=wrap(x,n,820,920);
+x.fillStyle=s.btn;x.beginPath();x.roundRect(140,y+40,800,110,55);x.fill();
+x.fillStyle=s.btnfg;x.font='bold 46px sans-serif';
+x.fillText(p?('Rs '+p+(o?'  Purani Rs '+o:'')):'Price ke liye WhatsApp karein',540,y+112,760);
+x.fillStyle=s.fg;x.font='42px sans-serif';let y2=y+220;
+if(c){x.fillText(c,540,y2);y2+=64}
+if(fd){x.fillText('Free Home Delivery',540,y2);y2+=64}
+x.fillStyle=s.btn;x.beginPath();x.roundRect(140,1160,800,110,55);x.fill();
+x.fillStyle=s.btnfg;x.font='bold 46px sans-serif';x.fillText('WhatsApp: '+w,540,1232,760);
+let priceLine=p?`Price Rs ${p}${o?', old price Rs '+o:''}.`:'Do not show any amount or currency text on screen, show "Price ke liye WhatsApp karein".';
+let delivery=[c,fd?'Free Home Delivery':''].filter(Boolean).join(', ');
+prompt.value=`${sizeSel=='9:16'?'Vertical 9:16 portrait video, full screen for Facebook Reel and WhatsApp Status, NOT landscape, NOT 16:9, tall frame, product fills the frame height.':sizeSel=='1:1'?'Square 1:1 video for Facebook Post.':'Landscape 16:9 video for YouTube.'}
+Photorealistic product advertisement video, 8 seconds, for "${n}" (${t}).
+Visual style: ${s.name}, ${s.desc}.
+Scene (0-5s): product in the centre, beautiful light, slow camera push in for an extreme close-up, product always sharp and centred.
+Camera: slow cinematic push-in, smooth and steady, shallow depth of field. Lighting stays soft and premium, colours rich but natural.
+Call-to-action moment (5-6.5s): product rests in a hero close-up. ${priceLine}
+Urdu voiceover (warm, friendly Pakistani voice): "Ruko zara! ${n} aa gaya hai. ${p?'Sirf Rs '+p+' mein.':'Price ke liye WhatsApp karein '+w+' par.'}"
+End screen (6.5-8s): clean end card showing "${n}"${p?', "Rs '+p+'"':', "Price ke liye WhatsApp karein"'}${delivery?', "'+delivery+'"':''} and big clear text "WhatsApp: ${w}". Hold the end screen still so viewers can note the number.
+Avoid: distorted hands, warped product shape, unreadable gibberish text, extra logos, watermarks, shaky camera.
+Aspect ratio ${sizeSel}${sizeSel=='9:16'?' vertical':''}.`;
+script.value=`Ruko zara! ${n} aa gaya hai, quality zabardast hai.
+${delivery?delivery+' — ghar baithe order karein, koi jhanjhat nahi.':'Ghar baithe order karein, koi jhanjhat nahi.'}
+${p?'Sirf Rs '+p+' mein, abhi WhatsApp karein '+w+' par, dair na karein!':'Price ke liye abhi WhatsApp karein '+w+' par, dair na karein!'}`;
+caption.value=`${n}
+${p?'Sirf Rs '+p+(o?' (Purani qeemat Rs '+o+')':''):'Price ke liye WhatsApp karein: '+w}
+${delivery}
+${p?'Order ke liye WhatsApp: '+w:''}
+#SaleAlert #Pakistan #OnlineShopping #viralpost`;
+let ads=JSON.parse(localStorage.getItem('saleAds')||'[]');
+ads.unshift({n,date:new Date().toLocaleString(),prompt:prompt.value,script:script.value,caption:caption.value});
+localStorage.setItem('saleAds',JSON.stringify(ads));showSaved();
+out.scrollIntoView({behavior:'smooth'})}
+function showSaved(){let ads=JSON.parse(localStorage.getItem('saleAds')||'[]');
+saved.innerHTML=ads.length?ads.map((a,i)=>`<button onclick="openAd(${i})">${a.n}<br><small>${a.date}</small></button>`).join('')
+:'<p>Abhi koi ad save nahi hua — pehla ad banayein!</p>'}
+function openAd(i){let a=JSON.parse(localStorage.getItem('saleAds'))[i];
+prompt.value=a.prompt;script.value=a.script;caption.value=a.caption;out.style.display='block';
+out.scrollIntoView({behavior:'smooth'})}
+showSaved();
+</script></body></html>
