@@ -46,11 +46,13 @@ canvas{width:100%;border-radius:20px}
 <div class="note">agar free home delivery daini nahi hai to is box ko tic na karain, daini hai to hi tik karain</div></div>
 <label>Product type</label><select id="pType"><option value="">Chunein</option>
 <option>Attar/Perfume</option><option>Kapray</option><option>Khana</option>
-<option>Cosmetics</option><option>Jootay</option><option>Doosra</option></select></div>
+<option>Cosmetics</option><option>Jootay</option><option>Digital Tool</option><option>Doosra</option></select></div>
 
 <div class="card"><h2>2. Style chunein</h2><div class="styles" id="stylesBox"></div></div>
 
-<div class="card"><h2>3. Video size chunein</h2><div id="sizesBox"></div>
+<div class="card"><h2>3. Video ka andaaz chunein</h2><div id="andaazBox"></div></div>
+
+<div class="card"><h2>4. Video size chunein</h2><div id="sizesBox"></div>
 <button id="makeBtn">✨ Ad Banao</button></div>
 
 <div id="outBox" style="display:none">
@@ -70,7 +72,7 @@ canvas{width:100%;border-radius:20px}
 
 <script>
 const $=id=>document.getElementById(id);
-let img=null,styleSel=0,sizeSel='9:16';
+let img=null,styleSel=0,sizeSel='9:16',andaazSel=0;
 const STYLES=[
 {name:'Shahi Sunehra',desc:'Kaala aur sunehra, luxury wala',bg:'#171208',fg:'#fff3d6',btn:'#f2c94c',btnfg:'#171208'},
 {name:'Saada Safed',desc:'Saaf suthra safed, simple',bg:'#ffffff',fg:'#171208',btn:'#171208',btnfg:'#ffffff'},
@@ -81,10 +83,19 @@ $('stylesBox').innerHTML=STYLES.map((s,i)=>`<div class="style ${i==0?'sel':''}" 
 <b>${s.name}</b><br>${s.desc}</div>`).join('');
 document.querySelectorAll('.style').forEach(el=>el.onclick=()=>{styleSel=+el.dataset.i;
 document.querySelectorAll('.style').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')});
+const ANDAAZ=[
+{name:'Ghumta hua product',scene:'product slowly rotating on a round golden stand, full 360 degree turn, light reflecting on it'},
+{name:'Haath mein pakra hua',scene:'a hand holding the product and bringing it close to the camera, then turning it slowly to show every side'},
+{name:'Bazaar / dukaan ke andar',scene:'inside a busy beautiful bazaar shop, product in front sharp and clear, shop lights and people softly blurred behind'},
+{name:'Qareeb se bara close up',scene:'extreme close up of the product, camera moving very slowly across its surface, every detail visible'},
+{name:'Upar se neeche aata hua',scene:'product gently coming down from above with soft light rays, landing in the centre like a hero entry'}];
+$('andaazBox').innerHTML=ANDAAZ.map((a,i)=>`<div class="size andaaz ${i==0?'sel':''}" data-i="${i}">${a.name} ${i==0?'✓':''}</div>`).join('');
+document.querySelectorAll('.andaaz').forEach(el=>el.onclick=()=>{andaazSel=+el.dataset.i;
+document.querySelectorAll('.andaaz').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')});
 const SIZES=[['9:16','9:16 Khari Full Screen (Reel/Status)'],['1:1','1:1 Chokor (Facebook Post)'],['16:9','16:9 Chauri (YouTube)']];
-$('sizesBox').innerHTML=SIZES.map((s,i)=>`<div class="size ${i==0?'sel':''}" data-v="${s[0]}">${s[1]} ${i==0?'✓':''}</div>`).join('');
-document.querySelectorAll('.size').forEach(el=>el.onclick=()=>{sizeSel=el.dataset.v;
-document.querySelectorAll('.size').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')});
+$('sizesBox').innerHTML=SIZES.map((s,i)=>`<div class="size vsize ${i==0?'sel':''}" data-v="${s[0]}">${s[1]} ${i==0?'✓':''}</div>`).join('');
+document.querySelectorAll('.vsize').forEach(el=>el.onclick=()=>{sizeSel=el.dataset.v;
+document.querySelectorAll('.vsize').forEach(e=>e.classList.remove('sel'));el.classList.add('sel')});
 $('freeCheck').onchange=()=>$('freeText').classList.toggle('on',$('freeCheck').checked);
 $('photoBox').onclick=()=>$('photoInput').click();
 $('photoInput').onchange=e=>{let f=e.target.files[0];if(!f)return;let r=new FileReader();
@@ -97,7 +108,7 @@ x.fillText(line,540,y);return y}
 $('makeBtn').onclick=()=>{
 let n=$('pName').value.trim(),p=$('pPrice').value.trim(),o=$('pOld').value.trim(),
 w=$('pWa').value.trim(),c=$('pCity').value.trim(),t=$('pType').value,
-s=STYLES[styleSel],fd=$('freeCheck').checked;
+s=STYLES[styleSel],fd=$('freeCheck').checked,a=ANDAAZ[andaazSel];
 if(!n){alert('Product ka naam likhein');return}
 $('outBox').style.display='block';
 let x=$('posterCanvas').getContext('2d');x.fillStyle=s.bg;x.fillRect(0,0,1080,1350);
@@ -117,11 +128,17 @@ x.fillStyle=s.btn;x.beginPath();x.roundRect(140,1160,800,110,55);x.fill();
 x.fillStyle=s.btnfg;x.font='bold 46px sans-serif';x.fillText('WhatsApp: '+w,540,1232,760);
 let priceLine=p?`Price Rs ${p}${o?', old price Rs '+o:''}.`:'Do not show any amount or currency text on screen, show "Price ke liye WhatsApp karein".';
 let delivery=[c,fd?'Free Home Delivery':''].filter(Boolean).join(', ');
+let typeScene=t=='Digital Tool'?'Show it on a smartphone screen, app dashboard visible, finger tapping, notifications popping up.':
+t=='Attar/Perfume'?'Luxury black marble, bakhoor smoke, golden lanterns.':
+t=='Khana'?'Hot steam rising, sizzling sound, delicious close up.':
+t=='Kapray'?'Beautiful boutique, fabric flowing slowly.':
+t=='Cosmetics'?'Soft light, water drops, clean beauty look.':
+t=='Jootay'?'Street style, dynamic movement.':'Clean premium showcase.';
 $('promptBox').value=`${sizeSel=='9:16'?'Vertical 9:16 portrait video, full screen for Facebook Reel and WhatsApp Status, NOT landscape, NOT 16:9, tall frame, product fills the frame height.':sizeSel=='1:1'?'Square 1:1 video for Facebook Post.':'Landscape 16:9 video for YouTube.'}
 Photorealistic product advertisement video, 8 seconds, for "${n}" (${t}).
-Visual style: ${s.name}, ${s.desc}.
-Scene (0-5s): product in the centre, beautiful light, slow camera push in for an extreme close-up, product always sharp and centred.
-Camera: slow cinematic push-in, smooth and steady, shallow depth of field. Lighting stays soft and premium, colours rich but natural.
+Visual style: ${s.name}, ${s.desc}. ${typeScene}
+Scene (0-5s): ${a.scene}. Product always sharp and centred.
+Camera: slow cinematic movement, smooth and steady, shallow depth of field. Lighting soft and premium, colours rich but natural.
 Call-to-action moment (5-6.5s): product rests in a hero close-up. ${priceLine}
 Urdu voiceover (warm, friendly Pakistani voice): "Ruko zara! ${n} aa gaya hai. ${p?'Sirf Rs '+p+' mein.':'Price ke liye WhatsApp karein '+w+' par.'}"
 End screen (6.5-8s): clean end card showing "${n}"${p?', "Rs '+p+'"':', "Price ke liye WhatsApp karein"'}${delivery?', "'+delivery+'"':''} and big clear text "WhatsApp: ${w}". Hold the end screen still so viewers can note the number.
